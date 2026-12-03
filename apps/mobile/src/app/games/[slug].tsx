@@ -10,6 +10,8 @@ import { useLocalSearchParams } from 'expo-router';
 import {
   buildCineDleShareCard,
   evaluateCineDleGuess,
+  evaluateConnectionsPick,
+  evaluateHigherOrLower,
   findCastConnectionPath,
   getDailyPuzzleForIstDate,
   getIstDateString,
@@ -17,6 +19,7 @@ import {
   scoreQuizAnswer,
   scoreTimelineSort,
   type CineDleGuessResult,
+  type ConnectionsGroup,
   type DailyPuzzle,
   type GameSlug,
   type Movie,
@@ -26,6 +29,7 @@ import {
   type QuizQuestion,
   type VerdictLabel,
 } from '@cine-hub/core';
+import { SEED_CONNECTIONS_PUZZLES } from '@cine-hub/api';
 import { PosterArt } from '@/components/PosterArt';
 import { mobileRepo, triggerHaptic, useAppStore } from '@/store/useAppStore';
 import { RADII, SPACING, TOUCH_TARGET_MIN } from '@cine-hub/ui';
@@ -51,6 +55,18 @@ export default function GamePlayScreen() {
 
   // Timeline Sort state
   const [timelineIds, setTimelineIds] = useState<string[]>([]);
+
+  // Connections & Higher/Lower state
+  const connPuzzle = SEED_CONNECTIONS_PUZZLES[0];
+  const [connTiles] = useState<string[]>(() =>
+    connPuzzle.groups
+      .flatMap((g) => g.items)
+      .sort((a, b) => (a.charCodeAt(0) * 7 + a.length * 13) % 29 - (b.charCodeAt(0) * 7 + b.length * 13) % 29)
+  );
+  const [connSelected, setConnSelected] = useState<string[]>([]);
+  const [connSolved, setConnSolved] = useState<ConnectionsGroup[]>([]);
+  const [hlIdx, setHlIdx] = useState(0);
+  const [hlStreak, setHlStreak] = useState(0);
 
   // Duel / Quiz state
   const [duelIndex, setDuelIndex] = useState(0);
@@ -144,7 +160,7 @@ export default function GamePlayScreen() {
 
   const castPath = useMemo(() => {
     if (people.length < 2 || credits.length === 0) return null;
-    return findCastConnectionPath('act-vikramaditya', 'act-harish', credits);
+    return findCastConnectionPath('act-kamal', 'act-vjs', credits);
   }, [people, credits]);
 
   const movieById = useMemo(() => new Map(movies.map((m) => [m.id, m])), [movies]);
@@ -310,7 +326,7 @@ export default function GamePlayScreen() {
       {slug === 'cast_connect' && castPath && (
         <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border, gap: 10 }]}>
           <Text style={{ color: tokens.text, fontWeight: '800', fontSize: 15 }}>
-            Connect Vikramaditya Raj → Harish Kavin
+            Connect Kamal Haasan → Vijay Sethupathi
           </Text>
           <Text style={{ color: tokens.textMuted, fontSize: 12 }}>
             Shortest Kollywood Degrees: {castPath.degrees} steps via{' '}
@@ -479,13 +495,112 @@ export default function GamePlayScreen() {
           </View>
           <TouchableOpacity
             onPress={async () => {
-              await mobileRepo.submitPrediction('kaalai-vaasal', predVerdict, predBand);
+              await mobileRepo.submitPrediction('sardar-2', predVerdict, predBand);
               await finishGame('prediction_league', true, 100, 100, 1, `Predicted ${predVerdict} (${predBand})!`);
             }}
             style={[styles.choiceBtn, { backgroundColor: tokens.gold }]}
           >
             <Text style={{ color: '#000', fontWeight: '900' }}>Lock Prediction</Text>
           </TouchableOpacity>
+        </View>
+      )}
+
+      {/* 10. KOLLYWOOD CONNECTIONS */}
+      {slug === 'connections' && (
+        <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border, gap: 10 }]}>
+          <Text style={{ color: tokens.text, fontWeight: '800', fontSize: 15 }}>
+            {connPuzzle.title} ({connSolved.length}/4 groups)
+          </Text>
+          {connSolved.map((g) => (
+            <View key={g.id} style={{ padding: 10, borderRadius: 10, backgroundColor: 'rgba(0,224,84,0.16)' }}>
+              <Text style={{ color: tokens.emerald, fontWeight: '800', fontSize: 12 }}>{g.title}</Text>
+              <Text style={{ color: tokens.text, fontSize: 12 }}>{g.items.join(' · ')}</Text>
+            </View>
+          ))}
+          <View style={styles.bingoGrid}>
+            {connTiles
+              .filter((t) => !connSolved.some((g) => g.items.includes(t)))
+              .map((tile) => {
+                const picked = connSelected.includes(tile);
+                return (
+                  <TouchableOpacity
+                    key={tile}
+                    onPress={() =>
+                      setConnSelected((prev) =>
+                        prev.includes(tile) ? prev.filter((x) => x !== tile) : prev.length < 4 ? [...prev, tile] : prev
+                      )
+                    }
+                    style={[
+                      styles.bingoCell,
+                      {
+                        backgroundColor: picked ? tokens.emerald : tokens.surfaceElevated,
+                        borderColor: tokens.border,
+                      },
+                    ]}
+                  >
+                    <Text style={{ color: picked ? '#000' : tokens.text, fontSize: 11, fontWeight: '700', textAlign: 'center' }}>
+                      {tile}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+          </View>
+          <TouchableOpacity
+            disabled={connSelected.length !== 4}
+            onPress={async () => {
+              const res = evaluateConnectionsPick(connPuzzle, connSelected);
+              if (res.matchedGroup) {
+                const next = [...connSolved, res.matchedGroup];
+                setConnSolved(next);
+                setConnSelected([]);
+                if (next.length === 4) {
+                  await finishGame('connections', true, 100, 90, 4, 'Solved Kollywood Connections!');
+                }
+              } else {
+                void triggerHaptic('light');
+                setConnSelected([]);
+              }
+            }}
+            style={[styles.choiceBtn, { backgroundColor: tokens.emerald, opacity: connSelected.length === 4 ? 1 : 0.45 }]}
+          >
+            <Text style={{ color: '#000', fontWeight: '900' }}>Submit Group ({connSelected.length}/4)</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+
+      {/* 11. HIGHER OR LOWER */}
+      {slug === 'higher_lower' && movies.length > 5 && (
+        <View style={[styles.card, { backgroundColor: tokens.surface, borderColor: tokens.border, gap: 10 }]}>
+          <Text style={{ color: tokens.gold, fontWeight: '800' }}>Rating Streak: {hlStreak}</Text>
+          <Text style={{ color: tokens.text, fontWeight: '800', fontSize: 15 }}>
+            {movies[hlIdx % movies.length].title} ({movies[hlIdx % movies.length].avgRating.toFixed(1)} ★)
+          </Text>
+          <Text style={{ color: tokens.textMuted, fontSize: 12 }}>
+            VS {movies[(hlIdx + 5) % movies.length].title} — Higher or Lower rating?
+          </Text>
+          <View style={{ flexDirection: 'row', gap: 10 }}>
+            {(['higher', 'lower'] as const).map((g) => (
+              <TouchableOpacity
+                key={g}
+                onPress={async () => {
+                  const leftMovie = movies[hlIdx % movies.length];
+                  const rightMovie = movies[(hlIdx + 5) % movies.length];
+                  const res = evaluateHigherOrLower({ leftMovie, rightMovie, metric: 'rating', guess: g });
+                  if (res.correct) {
+                    setHlStreak((s) => s + 1);
+                    setHlIdx((i) => (i + 3) % movies.length);
+                  } else {
+                    await finishGame('higher_lower', hlStreak >= 2, hlStreak * 20, Math.min(80, hlStreak * 15), hlStreak + 1, `Streak: ${hlStreak}`);
+                    setHlStreak(0);
+                    setHlIdx((i) => (i + 7) % movies.length);
+                  }
+                }}
+                style={[styles.choiceBtn, { flex: 1, backgroundColor: g === 'higher' ? tokens.emerald : tokens.crimson }]}
+              >
+                <Text style={{ color: '#fff', fontWeight: '900' }}>{g.toUpperCase()}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
         </View>
       )}
 

@@ -1,7 +1,15 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
-import { I18N, type AppLocale, type AppNotification, type MobileTranslationPack, type ThemeMode, type User } from '@cine-hub/core';
+import {
+  I18N,
+  type AppLocale,
+  type AppNotification,
+  type MobileTranslationPack,
+  type Movie,
+  type ThemeMode,
+  type User,
+} from '@cine-hub/core';
 import type { CineHubRepository } from '@cine-hub/api';
 import { getWebRepository } from '@/lib/webRepo';
 
@@ -14,20 +22,29 @@ interface CineHubContextValue {
   repo: CineHubRepository;
   user: User | null;
   loadingUser: boolean;
+  movies: Movie[];
   locale: AppLocale;
   t: MobileTranslationPack;
   theme: ThemeMode;
   watchedMovieIds: string[];
+  watchlistIds: string[];
   notifications: AppNotification[];
   authModalOpen: boolean;
+  logModalOpen: boolean;
+  logModalMovieId: string | null;
+  globalSearch: string;
   canInstallPwa: boolean;
   installPwa: () => Promise<void>;
   setAuthModalOpen: (open: boolean) => void;
+  openLogModal: (movieId?: string) => void;
+  closeLogModal: () => void;
+  setGlobalSearch: (q: string) => void;
   setLocale: (loc: AppLocale) => void;
   toggleTheme: () => void;
   signInDemo: (userIdOrHandle: string, displayName?: string, city?: string) => Promise<User>;
   signOut: () => Promise<void>;
   toggleWatched: (movieId: string) => Promise<boolean>;
+  toggleWatchlist: (movieId: string) => Promise<boolean>;
   refreshSession: () => Promise<void>;
   markNotificationRead: (id: string) => Promise<void>;
 }
@@ -38,26 +55,35 @@ export function CineHubProvider({ children }: { children: React.ReactNode }) {
   const repo = useMemo(() => getWebRepository(), []);
   const [user, setUser] = useState<User | null>(null);
   const [loadingUser, setLoadingUser] = useState(true);
+  const [movies, setMovies] = useState<Movie[]>([]);
   const [watchedMovieIds, setWatchedMovieIds] = useState<string[]>([]);
+  const [watchlistIds, setWatchlistIds] = useState<string[]>([]);
   const [notifications, setNotifications] = useState<AppNotification[]>([]);
   const [locale, setLocaleState] = useState<AppLocale>('en');
   const [theme, setThemeState] = useState<ThemeMode>('dark');
   const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [logModalOpen, setLogModalOpen] = useState(false);
+  const [logModalMovieId, setLogModalMovieId] = useState<string | null>(null);
+  const [globalSearch, setGlobalSearch] = useState('');
   const [installPrompt, setInstallPrompt] = useState<BeforeInstallPromptEvent | null>(null);
 
   const refreshSession = useCallback(async () => {
     try {
-      const current = await repo.getCurrentUser();
+      const [current, catalog] = await Promise.all([repo.getCurrentUser(), repo.listMovies()]);
       setUser(current);
+      setMovies(catalog);
       if (current) {
-        const [watched, notifs] = await Promise.all([
+        const [watched, watchlist, notifs] = await Promise.all([
           repo.getWatchedMovieIds(current.id),
+          repo.getWatchlistMovieIds(current.id),
           repo.listNotifications(current.id),
         ]);
         setWatchedMovieIds(watched);
+        setWatchlistIds(watchlist);
         setNotifications(notifs);
       } else {
         setWatchedMovieIds([]);
+        setWatchlistIds([]);
         setNotifications([]);
       }
     } finally {
@@ -68,16 +94,19 @@ export function CineHubProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let active = true;
     async function init() {
-      const current = await repo.getCurrentUser();
+      const [current, catalog] = await Promise.all([repo.getCurrentUser(), repo.listMovies()]);
       if (!active) return;
       setUser(current);
+      setMovies(catalog);
       if (current) {
-        const [watched, notifs] = await Promise.all([
+        const [watched, watchlist, notifs] = await Promise.all([
           repo.getWatchedMovieIds(current.id),
+          repo.getWatchlistMovieIds(current.id),
           repo.listNotifications(current.id),
         ]);
         if (!active) return;
         setWatchedMovieIds(watched);
+        setWatchlistIds(watchlist);
         setNotifications(notifs);
       }
       if (typeof window !== 'undefined') {
@@ -168,6 +197,36 @@ export function CineHubProvider({ children }: { children: React.ReactNode }) {
     [repo, user, watchedMovieIds]
   );
 
+  const toggleWatchlist = useCallback(
+    async (movieId: string) => {
+      if (!user) {
+        setAuthModalOpen(true);
+        return false;
+      }
+      const isListed = await repo.toggleWatchlist(movieId);
+      const updated = await repo.getWatchlistMovieIds(user.id);
+      setWatchlistIds(updated);
+      return isListed;
+    },
+    [repo, user]
+  );
+
+  const openLogModal = useCallback(
+    (movieId?: string) => {
+      if (!user) {
+        setAuthModalOpen(true);
+        return;
+      }
+      setLogModalMovieId(movieId ?? movies[0]?.id ?? 'jana-nayagan');
+      setLogModalOpen(true);
+    },
+    [user, movies]
+  );
+
+  const closeLogModal = useCallback(() => {
+    setLogModalOpen(false);
+  }, []);
+
   const markNotificationRead = useCallback(
     async (id: string) => {
       await repo.markNotificationRead(id);
@@ -180,20 +239,29 @@ export function CineHubProvider({ children }: { children: React.ReactNode }) {
     repo,
     user,
     loadingUser,
+    movies,
     locale,
     t: I18N[locale],
     theme,
     watchedMovieIds,
+    watchlistIds,
     notifications,
     authModalOpen,
+    logModalOpen,
+    logModalMovieId,
+    globalSearch,
     canInstallPwa: Boolean(installPrompt),
     installPwa,
     setAuthModalOpen,
+    openLogModal,
+    closeLogModal,
+    setGlobalSearch,
     setLocale,
     toggleTheme,
     signInDemo,
     signOut,
     toggleWatched,
+    toggleWatchlist,
     refreshSession,
     markNotificationRead,
   };

@@ -1,6 +1,8 @@
 import type {
   CineDleGuessResult,
   ClueMatchStatus,
+  ConnectionsGroup,
+  ConnectionsPuzzle,
   DailyPuzzle,
   Movie,
   MovieCredit,
@@ -208,4 +210,53 @@ export function scoreQuizAnswer(input: {
   }
   const speedBonus = Math.max(0, Math.round(((maxMs - input.elapsedMs) / maxMs) * 50));
   return { correct: true, points: 100 + speedBonus, rejectedCheat: false };
+}
+
+/**
+ * Evaluates a 4-item Kollywood Connections selection.
+ * Returns exact matched group OR indicates "oneAway" when 3 of 4 items belong to the same group!
+ */
+export function evaluateConnectionsPick(
+  puzzle: ConnectionsPuzzle,
+  selectedItems: string[]
+): {
+  matchedGroup: ConnectionsGroup | null;
+  oneAway: boolean;
+} {
+  if (selectedItems.length !== 4) {
+    return { matchedGroup: null, oneAway: false };
+  }
+  const picked = new Set(selectedItems);
+  let oneAway = false;
+  for (const grp of puzzle.groups) {
+    const overlap = grp.items.filter((item) => picked.has(item)).length;
+    if (overlap === 4) {
+      return { matchedGroup: grp, oneAway: false };
+    }
+    if (overlap === 3) {
+      oneAway = true;
+    }
+  }
+  return { matchedGroup: null, oneAway };
+}
+
+/**
+ * Higher or Lower comparison for Tamil movie ratings or runtimes.
+ */
+export function evaluateHigherOrLower(input: {
+  leftMovie: Movie;
+  rightMovie: Movie;
+  metric: 'rating' | 'runtime';
+  guess: 'higher' | 'lower';
+}): { correct: boolean; leftValue: number; rightValue: number } {
+  const leftValue =
+    input.metric === 'rating' ? input.leftMovie.avgRating : input.leftMovie.runtimeMinutes;
+  const rightValue =
+    input.metric === 'rating' ? input.rightMovie.avgRating : input.rightMovie.runtimeMinutes;
+
+  const correct =
+    rightValue === leftValue ||
+    (input.guess === 'higher' ? rightValue >= leftValue : rightValue <= leftValue);
+
+  return { correct, leftValue, rightValue };
 }

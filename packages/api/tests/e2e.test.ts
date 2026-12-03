@@ -41,8 +41,8 @@ describe('E2E Smoke Flows (Onboarding, Log, Puzzle, Quest, Spoiler Shield)', () 
     const onboarded = await repo.completeOnboarding({
       locale: 'tanglish',
       tasteProfile: {
-        favoriteActors: ['Vikramaditya Raj'],
-        favoriteDirectors: ['K. Elango'],
+        favoriteActors: ['Vijay'],
+        favoriteDirectors: ['Lokesh Kanagaraj'],
         favoriteGenres: ['Action', 'Thriller'],
         favoriteEras: ['1990s', '2020s'],
       },
@@ -57,7 +57,7 @@ describe('E2E Smoke Flows (Onboarding, Log, Puzzle, Quest, Spoiler Shield)', () 
   it('2. Quick-log movie with half-star rating, offline queue, and sync', async () => {
     const repo = new MockCineHubRepository();
     const res = await repo.addDiaryEntry({
-      movieId: 'vetri-mugam',
+      movieId: 'jana-nayagan',
       watchedDate: '2026-12-03',
       rating: 4.5,
       liked: true,
@@ -112,29 +112,29 @@ describe('E2E Smoke Flows (Onboarding, Log, Puzzle, Quest, Spoiler Shield)', () 
     const user = await repo.getCurrentUser();
     expect(user).not.toBeNull();
 
-    const posts = await repo.listLivePosts('vetri-mugam');
+    const posts = await repo.listLivePosts('jana-nayagan');
     const spoilerPost = posts.find(
       (p) => p.effectiveSpoilerTag === 'contains_spoilers' && p.userId !== user!.id
     )!;
     expect(spoilerPost).toBeDefined();
 
-    // Initially unwatched for vetri-mugam
+    // Initially unwatched for jana-nayagan
     const watchedBefore = await repo.getWatchedMovieIds(user!.id);
-    expect(watchedBefore).not.toContain('vetri-mugam');
+    expect(watchedBefore).not.toContain('jana-nayagan');
     expect(canRevealLivePost(spoilerPost, false, user!.id)).toBe(false);
 
     // Mark watched -> spoiler unlocks
-    await repo.setWatchedStatus(user!.id, 'vetri-mugam', true);
+    await repo.setWatchedStatus(user!.id, 'jana-nayagan', true);
     const watchedAfter = await repo.getWatchedMovieIds(user!.id);
-    expect(watchedAfter).toContain('vetri-mugam');
+    expect(watchedAfter).toContain('jana-nayagan');
     expect(canRevealLivePost(spoilerPost, true, user!.id)).toBe(true);
   });
 
   it('6. High-stakes prediction resolution awards +75 bonus XP on accurate verdict', async () => {
     const repo = new MockCineHubRepository();
     const before = (await repo.getCurrentUser())!.xp;
-    await repo.submitPrediction('nilavum-neruppum', 'Hit', '75-150Cr');
-    const resolved = await repo.resolvePredictionsForMovie('nilavum-neruppum', 'Hit');
+    await repo.submitPrediction('parasakthi', 'Hit', '75-150Cr');
+    const resolved = await repo.resolvePredictionsForMovie('parasakthi', 'Hit');
     expect(resolved.bonusAwardedToCurrentUser).toBe(75);
     const after = (await repo.getCurrentUser())!.xp;
     expect(after).toBeGreaterThanOrEqual(before + 95);

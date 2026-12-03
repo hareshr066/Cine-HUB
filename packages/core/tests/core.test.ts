@@ -9,6 +9,8 @@ import {
   detectBrigading,
   detectSpoiler,
   evaluateCineDleGuess,
+  evaluateConnectionsPick,
+  evaluateHigherOrLower,
   findCastConnectionPath,
   getDailyPuzzleForIstDate,
   getIstDateString,
@@ -22,7 +24,7 @@ import {
   searchMoviesTamilAndTanglish,
   updateStreakForIstActivity,
 } from '../src';
-import type { DailyPuzzle, DiaryEntry, LivePost, Movie, MovieCredit, User } from '../src/types';
+import type { ConnectionsPuzzle, DailyPuzzle, DiaryEntry, LivePost, Movie, MovieCredit, User } from '../src/types';
 
 function makeMovie(overrides: Partial<Movie> & { id: string; title: string }): Movie {
   return {
@@ -355,5 +357,31 @@ describe('Recommendations, Taste Match, Search & Verdict/Brigading', () => {
     });
     expect(forecast.disclaimer).toBe('Early fan forecast, not an official result');
     expect(forecast.breakdown.trustAdjustmentNote).toContain('down-weighted');
+  });
+
+  it('evaluates Kollywood Connections picks and Higher/Lower comparisons', () => {
+    const puzzle: ConnectionsPuzzle = {
+      id: 'conn-test',
+      title: 'Test Connections',
+      groups: [
+        { id: 'g1', title: 'LCU Films', difficulty: 'green', items: ['Kaithi', 'Vikram', 'Leo', 'Rolex'] },
+        { id: 'g2', title: 'Mani Ratnam Classics', difficulty: 'yellow', items: ['Nayakan', 'Thalapathi', 'Bombay', 'Alai Payuthey'] },
+        { id: 'g3', title: 'Vetrimaaran Works', difficulty: 'blue', items: ['Vada Chennai', 'Asuran', 'Viduthalai', 'Visaranai'] },
+        { id: 'g4', title: 'Anirudh FDFS Anthems', difficulty: 'purple', items: ['Master', 'Jailer', 'Coolie', 'Jana Nayagan'] },
+      ],
+    };
+
+    const exact = evaluateConnectionsPick(puzzle, ['Kaithi', 'Vikram', 'Leo', 'Rolex']);
+    expect(exact.matchedGroup?.title).toBe('LCU Films');
+    expect(exact.oneAway).toBe(false);
+
+    const oneOff = evaluateConnectionsPick(puzzle, ['Kaithi', 'Vikram', 'Leo', 'Nayakan']);
+    expect(oneOff.matchedGroup).toBeNull();
+    expect(oneOff.oneAway).toBe(true);
+
+    const mHigh = makeMovie({ id: 'a', title: 'High', avgRating: 4.6, runtimeMinutes: 175 });
+    const mLow = makeMovie({ id: 'b', title: 'Low', avgRating: 3.8, runtimeMinutes: 140 });
+    expect(evaluateHigherOrLower({ leftMovie: mLow, rightMovie: mHigh, metric: 'rating', guess: 'higher' }).correct).toBe(true);
+    expect(evaluateHigherOrLower({ leftMovie: mHigh, rightMovie: mLow, metric: 'runtime', guess: 'higher' }).correct).toBe(false);
   });
 });

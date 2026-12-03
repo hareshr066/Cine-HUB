@@ -3,50 +3,68 @@
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import {
-  Calendar,
+  Check,
+  Clock,
   Eye,
-  EyeOff,
-  Film,
-  Flame,
+  Gamepad2,
+  ListVideo,
+  Plus,
   Search,
   Shield,
-  Smartphone,
   Sparkles,
   Star,
   TrendingUp,
-  X,
 } from 'lucide-react';
 import {
   searchMoviesTamilAndTanglish,
+  type ActivityEvent,
   type Movie,
+  type MovieList,
   type ReleaseCategory,
   type VerdictForecast,
 } from '@cine-hub/core';
 import { useCineHub } from '@/components/providers/CineHubProvider';
-import { PosterArt, getGenreBadgeClass } from '@/components/movies/PosterArt';
+import { PosterArt } from '@/components/movies/PosterArt';
 import { CountdownTimer } from '@/components/movies/CountdownTimer';
 
 export default function HomePage() {
-  const { repo, watchedMovieIds, toggleWatched } = useCineHub();
+  const {
+    repo,
+    watchedMovieIds,
+    watchlistIds,
+    toggleWatched,
+    toggleWatchlist,
+    openLogModal,
+    globalSearch,
+    setGlobalSearch,
+  } = useCineHub();
+
   const [movies, setMovies] = useState<Movie[]>([]);
+  const [lists, setLists] = useState<MovieList[]>([]);
+  const [activity, setActivity] = useState<ActivityEvent[]>([]);
   const [forecasts, setForecasts] = useState<Record<string, VerdictForecast>>({});
   const [activeTab, setActiveTab] = useState<ReleaseCategory | 'all'>('all');
-  const [moodFilter, setMoodFilter] = useState<string>('All');
-  const [query, setQuery] = useState('');
+  const [decadeFilter, setDecadeFilter] = useState<string>('All');
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     let active = true;
     async function load() {
-      const list = await repo.listMovies();
-      const top = list.slice(0, 12);
+      const [movieList, listData, feedData] = await Promise.all([
+        repo.listMovies(),
+        repo.listMovieLists(),
+        repo.listActivityFeed(),
+      ]);
+      const top = movieList.slice(0, 10);
       const fEntries = await Promise.all(
         top.map(async (m) => [m.id, await repo.getVerdictForecast(m.id)] as const)
       );
       if (!active) return;
       const map: Record<string, VerdictForecast> = {};
       for (const [id, f] of fEntries) map[id] = f;
-      setMovies(list);
+      setMovies(movieList);
+      setLists(listData);
+      setActivity(feedData.slice(0, 6));
       setForecasts(map);
       setLoading(false);
     }
@@ -59,303 +77,358 @@ export default function HomePage() {
   const liveMovies = useMemo(() => movies.filter((m) => m.isLiveFdfs), [movies]);
 
   const filteredMovies = useMemo(() => {
-    let base = searchMoviesTamilAndTanglish(movies, query);
+    let base = searchMoviesTamilAndTanglish(movies, globalSearch);
     if (activeTab !== 'all') base = base.filter((m) => m.category === activeTab);
-    if (moodFilter !== 'All') {
-      base = base.filter((m) => m.moodTags.includes(moodFilter as Movie['moodTags'][number]));
-    }
-    return base.slice(0, 18);
-  }, [movies, query, activeTab, moodFilter]);
+    if (decadeFilter !== 'All') base = base.filter((m) => m.decade === decadeFilter);
+    return base.slice(0, 20);
+  }, [movies, globalSearch, activeTab, decadeFilter]);
+
+  const movieMap = useMemo(() => new Map(movies.map((m) => [m.id, m])), [movies]);
 
   return (
-    <div className="space-y-7">
-      {/* Cinematic Spotlight Hero */}
-      <section className="ch-card rounded-3xl p-6 sm:p-8 relative overflow-hidden">
+    <div className="space-y-9">
+      {/* Letterboxd-style Atmospheric Spotlight Hero */}
+      <section className="relative overflow-hidden rounded-2xl ch-card p-6 sm:p-8">
         <div
-          className="pointer-events-none absolute -top-24 -right-24 h-64 w-64 rounded-full opacity-25 blur-3xl"
-          style={{ background: 'radial-gradient(circle, #f5b942, transparent 70%)' }}
+          className="pointer-events-none absolute -top-24 -right-16 h-72 w-72 rounded-full opacity-25 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #00E054, transparent 70%)' }}
+        />
+        <div
+          className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full opacity-20 blur-3xl"
+          style={{ background: 'radial-gradient(circle, #FF8000, transparent 70%)' }}
         />
 
-        <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div className="max-w-2xl space-y-3">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[var(--ch-gold-soft)] border border-amber-500/30 px-3.5 py-1 text-xs font-semibold text-[var(--ch-gold)]">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Tamil Cinema Diary · Daily Arcade · FDFS Live</span>
+        <div className="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/5 border border-[var(--ch-border)] px-3 py-1 text-[11px] font-semibold text-[var(--ch-text-muted)]">
+              <Sparkles className="h-3.5 w-3.5 text-[var(--ch-green)]" />
+              <span>Track Kollywood films. Keep your diary. Play daily games.</span>
             </div>
 
-            <h1 className="ch-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-tight">
-              My Tamil Cinema Life, Tracked, Shared &amp; Fun.
+            <h1 className="ch-display text-3xl sm:text-4xl font-extrabold tracking-tight leading-[1.12]">
+              The Social Film Diary &amp; Live FDFS Home for Tamil Cinema.
             </h1>
 
-            <p className="text-sm text-[var(--ch-text-muted)] leading-relaxed">
-              Rate films in half-stars, browse 42 Tamil releases &amp; classics, protect your first-day experience with Spoiler Shield, and challenge friends in Daily Cine-dle.
+            <p className="text-sm text-[var(--ch-text-muted)] max-w-xl leading-relaxed">
+              Log classics from <span className="text-[var(--ch-text)] font-semibold">Nayakan</span> to{' '}
+              <span className="text-[var(--ch-text)] font-semibold">Maharaja</span> &amp;{' '}
+              <span className="text-[var(--ch-text)] font-semibold">Jana Nayagan</span>, curate lists with friends, play NYT-style Kollywood Connections, and join spoiler-shielded FDFS threads.
             </p>
 
-            {/* Quick User-Friendly Onboarding Chips */}
-            <div className="flex flex-wrap gap-2 pt-1 text-xs">
-              <span className="ch-elevated rounded-full px-3 py-1.5 inline-flex items-center gap-1.5">
-                <Shield className="h-3.5 w-3.5 text-emerald-400" />
-                Spoiler Shield ON by default
-              </span>
-              <span className="ch-elevated rounded-full px-3 py-1.5 inline-flex items-center gap-1.5">
-                <Flame className="h-3.5 w-3.5 text-[var(--ch-gold)]" />
-                Tamil / English / Tanglish
-              </span>
+            <div className="flex flex-wrap items-center gap-3 pt-1">
+              <button
+                type="button"
+                onClick={() => openLogModal()}
+                className="inline-flex items-center gap-2 rounded-lg bg-[var(--ch-green)] text-black px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider hover:opacity-90 transition"
+              >
+                <Plus className="h-4 w-4 stroke-[2.5]" />
+                Log a Film
+              </button>
+              <Link
+                href="/arcade"
+                className="inline-flex items-center gap-2 rounded-lg ch-elevated px-4 py-2.5 text-xs font-bold hover:border-amber-400/50 transition"
+              >
+                <Gamepad2 className="h-4 w-4 text-[var(--ch-gold)]" />
+                Play Connections &amp; Cine-dle
+              </Link>
+              <Link
+                href="/diary"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--ch-text-muted)] hover:text-[var(--ch-text)] underline underline-offset-4"
+              >
+                View My Diary →
+              </Link>
             </div>
           </div>
 
-          {/* Mobile App Showcase Card */}
-          <div className="ch-elevated rounded-2xl p-4 sm:p-5 space-y-3 min-w-[260px] border-amber-500/25">
-            <div className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-xl bg-[var(--ch-gold-soft)] flex items-center justify-center text-[var(--ch-gold)]">
-                <Smartphone className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-xs font-bold text-[var(--ch-gold)]">Primary Mobile App</p>
-                <p className="text-[11px] text-[var(--ch-text-muted)]">Expo iOS &amp; Android + 10 Games</p>
-              </div>
-            </div>
-            <div className="grid grid-cols-2 gap-2 text-[11px]">
-              <a
-                href="http://localhost:8081"
-                target="_blank"
-                rel="noreferrer"
-                className="rounded-xl bg-[var(--ch-gold)] text-black font-bold py-2 px-3 text-center hover:opacity-90 transition"
-              >
-                Open Mobile App
-              </a>
-              <Link
-                href="/arcade"
-                className="rounded-xl bg-white/10 hover:bg-white/15 font-semibold py-2 px-3 text-center transition"
-              >
-                Play Daily Cine-dle
-              </Link>
-            </div>
+          {/* Right FDFS Live Strip */}
+          <div className="lg:col-span-5 grid grid-cols-2 gap-3">
+            {liveMovies.slice(0, 2).map((movie) => {
+              const forecast = forecasts[movie.id];
+              return (
+                <Link
+                  key={movie.id}
+                  href={`/movies/${movie.id}`}
+                  className="group rounded-xl ch-elevated p-2.5 space-y-2 hover:border-red-500/45 transition"
+                >
+                  <div className="relative">
+                    <PosterArt movie={movie} />
+                    <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded bg-red-600 px-1.5 py-0.5 text-[9px] font-bold text-white uppercase">
+                      <span className="h-1.5 w-1.5 rounded-full bg-white animate-live-dot" />
+                      FDFS
+                    </span>
+                  </div>
+                  <div className="px-0.5">
+                    <p className="text-xs font-bold truncate group-hover:text-[var(--ch-green)] transition">
+                      {movie.title}
+                    </p>
+                    <div className="flex items-center justify-between text-[10px] text-[var(--ch-text-muted)] mt-0.5">
+                      <span>{forecast?.verdict ?? 'Forecast'}</span>
+                      <span className="text-[var(--ch-gold)] font-semibold">★ {movie.avgRating.toFixed(1)}</span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* Live FDFS Spotlight Strip */}
-      {liveMovies.length > 0 && (
-        <section aria-label="Live FDFS Releases" className="space-y-3">
-          <div className="flex items-center justify-between">
-            <h2 className="text-sm font-bold flex items-center gap-2">
-              <span className="h-2.5 w-2.5 rounded-full bg-red-500 animate-live-dot" />
-              Happening Now · FDFS Live Theatres
+      {/* Browse & Filter Bar */}
+      <section className="space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-[var(--ch-border)] pb-3">
+          <div>
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ch-text-muted)]">
+              Popular &amp; Essential Tamil Cinema ({filteredMovies.length})
             </h2>
-            <span className="text-xs text-[var(--ch-text-muted)]">
-              Spoiler-shielded until you mark watched
-            </span>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {liveMovies.map((m) => {
-              const f = forecasts[m.id];
-              const watched = watchedMovieIds.includes(m.id);
-              return (
-                <div
-                  key={m.id}
-                  className="ch-card rounded-2xl p-4 flex items-center gap-4 border-red-500/30"
+
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Release category tabs */}
+            <div className="flex flex-wrap gap-1">
+              {(
+                [
+                  { id: 'all', label: 'All Films' },
+                  { id: 'now_releasing', label: 'FDFS Live' },
+                  { id: 'upcoming', label: 'Upcoming' },
+                  { id: 'pongal_calendar', label: 'Pongal' },
+                  { id: 'catalog', label: 'Classics & Gems' },
+                ] as const
+              ).map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  onClick={() => setActiveTab(tab.id)}
+                  className={`px-3 py-1 rounded-md text-xs font-semibold transition ${
+                    activeTab === tab.id
+                      ? 'bg-[var(--ch-green)] text-black font-bold'
+                      : 'ch-elevated text-[var(--ch-text-muted)] hover:text-[var(--ch-text)]'
+                  }`}
                 >
-                  <PosterArt movie={m} compact />
-                  <div className="flex-1 min-w-0 space-y-1.5">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="text-[11px] font-semibold text-[var(--ch-gold)] truncate">
-                        {m.tamilTitle}
-                      </span>
-                      {f && (
-                        <span className="rounded-full bg-emerald-500/15 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-bold text-emerald-300 shrink-0">
-                          {f.verdict} · {f.confidence}%
-                        </span>
-                      )}
-                    </div>
-                    <h3 className="text-base font-bold truncate">{m.title}</h3>
-                    <p className="text-xs text-[var(--ch-text-muted)] truncate">
-                      Dir. {m.directorName} · {m.musicDirectorName}
-                    </p>
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      <Link
-                        href={`/movies/${m.id}`}
-                        className="px-3 py-1.5 rounded-xl bg-[var(--ch-gold)] text-black text-xs font-bold hover:opacity-90"
-                      >
-                        Enter Live Thread →
-                      </Link>
+                  {tab.label}
+                </button>
+              ))}
+            </div>
+
+            <select
+              value={decadeFilter}
+              onChange={(e) => setDecadeFilter(e.target.value)}
+              aria-label="Filter by decade"
+              className="rounded-md ch-elevated px-2.5 py-1 text-xs font-semibold"
+            >
+              <option value="All">All Eras</option>
+              <option value="2020s">2020s</option>
+              <option value="2010s">2010s</option>
+              <option value="2000s">2000s</option>
+              <option value="1990s">1990s</option>
+              <option value="1980s">1980s</option>
+            </select>
+
+            <div className="flex md:hidden items-center rounded-md ch-elevated px-2.5 py-1">
+              <Search className="h-3.5 w-3.5 text-[var(--ch-text-muted)] mr-1.5" />
+              <input
+                type="search"
+                value={globalSearch}
+                onChange={(e) => setGlobalSearch(e.target.value)}
+                placeholder="Search…"
+                className="bg-transparent text-xs outline-none w-28"
+              />
+            </div>
+          </div>
+        </div>
+
+        {/* Letterboxd 5-Column Poster Wall */}
+        {loading ? (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {Array.from({ length: 10 }).map((_, i) => (
+              <div key={i} className="aspect-[2/3] rounded-lg ch-card animate-pulse" />
+            ))}
+          </div>
+        ) : filteredMovies.length === 0 ? (
+          <div className="ch-card rounded-xl p-8 text-center text-sm text-[var(--ch-text-muted)]">
+            No films matched &ldquo;{globalSearch}&rdquo;. Try clearing search or era filter.
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            {filteredMovies.map((movie) => {
+              const isWatched = watchedMovieIds.includes(movie.id);
+              const inWatchlist = watchlistIds.includes(movie.id);
+              return (
+                <div key={movie.id} className="group space-y-2">
+                  <div className="relative">
+                    <Link href={`/movies/${movie.id}`} className="block">
+                      <PosterArt movie={movie} />
+                    </Link>
+
+                    {/* Letterboxd-style Hover Quick-Action Bar */}
+                    <div className="absolute inset-x-2 bottom-2 z-20 flex items-center justify-between gap-1 rounded-lg bg-black/85 backdrop-blur-md px-2 py-1.5 opacity-95 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity border border-white/15">
                       <button
                         type="button"
-                        onClick={() => void toggleWatched(m.id)}
-                        className={`px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
-                          watched
-                            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                            : 'ch-elevated text-[var(--ch-text-muted)] hover:text-[var(--ch-text)]'
+                        onClick={() => void toggleWatched(movie.id)}
+                        title={isWatched ? 'Watched (Spoilers Unlocked)' : 'Mark Watched'}
+                        aria-label={`Mark ${movie.title} watched`}
+                        className={`p-1 rounded transition ${
+                          isWatched ? 'text-[var(--ch-green)]' : 'text-zinc-300 hover:text-white'
                         }`}
                       >
-                        {watched ? 'Watched ✓' : 'Mark Watched'}
+                        {isWatched ? <Check className="h-3.5 w-3.5 stroke-[2.5]" /> : <Eye className="h-3.5 w-3.5" />}
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => openLogModal(movie.id)}
+                        title="Log & Rate Film"
+                        aria-label={`Log ${movie.title}`}
+                        className="px-2 py-0.5 rounded bg-[var(--ch-green)] text-black text-[10px] font-extrabold uppercase tracking-wide"
+                      >
+                        + Log
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => void toggleWatchlist(movie.id)}
+                        title={inWatchlist ? 'In Watchlist' : 'Add to Watchlist'}
+                        aria-label={`Watchlist ${movie.title}`}
+                        className={`p-1 rounded transition ${
+                          inWatchlist ? 'text-[#40BCF4]' : 'text-zinc-300 hover:text-white'
+                        }`}
+                      >
+                        <Clock className="h-3.5 w-3.5" />
                       </button>
                     </div>
+                  </div>
+
+                  <div className="px-0.5 space-y-0.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <Link
+                        href={`/movies/${movie.id}`}
+                        className="text-xs font-bold leading-snug hover:text-[var(--ch-green)] transition line-clamp-1"
+                      >
+                        {movie.title}
+                      </Link>
+                      <span className="text-[11px] font-semibold text-[var(--ch-gold)] shrink-0 inline-flex items-center gap-0.5">
+                        <Star className="h-2.5 w-2.5 fill-current" />
+                        {movie.avgRating.toFixed(1)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-[var(--ch-text-muted)]">
+                      <span className="truncate">{movie.directorName}</span>
+                      <span>{movie.year}</span>
+                    </div>
+                    {movie.category === 'upcoming' || movie.category === 'pongal_calendar' ? (
+                      <CountdownTimer releaseDate={movie.releaseDate} isLiveFdfs={movie.isLiveFdfs} />
+                    ) : null}
                   </div>
                 </div>
               );
             })}
           </div>
-        </section>
-      )}
-
-      {/* Search + Release Tabs + Mood Filter */}
-      <section className="space-y-3">
-        <div className="flex flex-col sm:flex-row gap-3">
-          <div className="relative flex-1">
-            <Search className="h-4 w-4 text-[var(--ch-text-muted)] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search Tamil movies, actors, directors (e.g. vetri, விக்ரம், madurai)..."
-              className="w-full rounded-xl ch-card pl-10 pr-9 py-2.5 text-sm"
-            />
-            {query && (
-              <button
-                type="button"
-                onClick={() => setQuery('')}
-                aria-label="Clear search"
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--ch-text-muted)]"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            )}
-          </div>
-
-          <div className="flex flex-wrap gap-1.5 items-center">
-            {['All', 'Mass', 'Thriller', 'Feel-good', 'Underrated'].map((mood) => (
-              <button
-                key={mood}
-                type="button"
-                onClick={() => setMoodFilter(mood)}
-                className={`px-3 py-2 rounded-xl text-xs font-semibold transition ${
-                  moodFilter === mood
-                    ? 'bg-white/20 text-[var(--ch-text)] border border-white/25'
-                    : 'ch-card text-[var(--ch-text-muted)] hover:text-[var(--ch-text)]'
-                }`}
-              >
-                {mood}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2" role="tablist">
-          {(
-            [
-              { id: 'all', label: `All Catalog (${movies.length})` },
-              { id: 'now_releasing', label: 'Now Releasing' },
-              { id: 'upcoming', label: 'Upcoming' },
-              { id: 'pongal_calendar', label: 'Pongal Calendar' },
-              { id: 'catalog', label: 'Classics & Gems' },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setActiveTab(tab.id)}
-              className={`px-3.5 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
-                activeTab === tab.id
-                  ? 'bg-[var(--ch-gold)] text-black'
-                  : 'ch-card text-[var(--ch-text-muted)] hover:text-[var(--ch-text)]'
-              }`}
-            >
-              {tab.id === 'pongal_calendar' && <Calendar className="h-3.5 w-3.5" />}
-              {tab.id === 'now_releasing' && <Film className="h-3.5 w-3.5" />}
-              {tab.label}
-            </button>
-          ))}
-        </div>
+        )}
       </section>
 
-      {/* Movie Grid */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {[1, 2, 3, 4, 5, 6].map((n) => (
-            <div key={n} className="ch-card rounded-2xl p-4 h-80 animate-pulse" />
-          ))}
-        </div>
-      ) : filteredMovies.length === 0 ? (
-        <div className="ch-card rounded-2xl p-8 text-center space-y-2">
-          <p className="text-sm font-bold">No Tamil films match “{query}”</p>
-          <button
-            type="button"
-            onClick={() => {
-              setQuery('');
-              setActiveTab('all');
-              setMoodFilter('All');
-            }}
-            className="px-4 py-2 rounded-xl bg-[var(--ch-gold)] text-black text-xs font-bold"
-          >
-            Reset Filters
-          </button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredMovies.map((movie) => {
-            const forecast = forecasts[movie.id];
-            const isWatched = watchedMovieIds.includes(movie.id);
-            return (
-              <Link
-                key={movie.id}
-                href={`/movies/${movie.id}`}
-                className="ch-card-interactive rounded-2xl p-3.5 flex flex-col gap-3"
-              >
-                <PosterArt movie={movie} />
-                <div className="space-y-2 px-1 flex-1 flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <CountdownTimer releaseDate={movie.releaseDate} isLiveFdfs={movie.isLiveFdfs} />
-                      <span
-                        className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                          isWatched
-                            ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/30'
-                            : 'ch-elevated text-[var(--ch-text-muted)]'
-                        }`}
-                      >
-                        {isWatched ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-                        {isWatched ? 'Watched' : 'Shielded'}
-                      </span>
-                    </div>
-                    <div className="mt-2 flex flex-wrap gap-1.5 text-[11px]">
-                      {movie.genres.slice(0, 2).map((g) => (
-                        <span
-                          key={g}
-                          className={`rounded-full border px-2 py-0.5 text-[10px] font-semibold ${getGenreBadgeClass(g)}`}
-                        >
-                          {g}
-                        </span>
-                      ))}
-                    </div>
-                    <p className="mt-2 text-xs text-[var(--ch-text-muted)]">
-                      <span className="text-[var(--ch-text)] font-medium">Dir.</span> {movie.directorName} ·{' '}
-                      <span className="text-[var(--ch-text)] font-medium">Music</span> {movie.musicDirectorName}
-                    </p>
-                  </div>
+      {/* Featured Lists (4-Poster Collages) + Recent Friends Activity */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2">
+        {/* Popular Tamil Lists */}
+        <div className="lg:col-span-7 space-y-3">
+          <div className="flex items-center justify-between border-b border-[var(--ch-border)] pb-2">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ch-text-muted)] inline-flex items-center gap-2">
+              <ListVideo className="h-4 w-4 text-[var(--ch-orange)]" />
+              Curated Kollywood Lists
+            </h2>
+            <Link href="/diary" className="text-xs font-semibold text-[var(--ch-green)] hover:underline">
+              Create List →
+            </Link>
+          </div>
 
-                  <div className="pt-2 border-t border-[var(--ch-border)] flex items-center justify-between text-xs">
-                    <span className="inline-flex items-center gap-1 font-semibold text-[var(--ch-gold)]">
-                      {forecast ? (
-                        <>
-                          <TrendingUp className="h-3.5 w-3.5" />
-                          {forecast.verdict} ({forecast.confidence}%)
-                        </>
-                      ) : (
-                        <>
-                          <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
-                          {movie.avgRating.toFixed(1)}★ ({movie.ratingCount})
-                        </>
-                      )}
-                    </span>
-                    <span className="text-[var(--ch-text-muted)]">{movie.year} →</span>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            {lists.map((list) => {
+              const collageMovies = list.items
+                .slice(0, 4)
+                .map((i) => movieMap.get(i.movieId))
+                .filter((m): m is Movie => Boolean(m));
+              return (
+                <Link
+                  key={list.id}
+                  href={`/movies/${collageMovies[0]?.id ?? 'vikram'}`}
+                  className="ch-card rounded-xl p-3.5 space-y-3 hover:border-emerald-500/45 transition group"
+                >
+                  <div className="grid grid-cols-4 gap-1.5">
+                    {collageMovies.map((m) => (
+                      <PosterArt key={m.id} movie={m} clean />
+                    ))}
                   </div>
-                </div>
-              </Link>
-            );
-          })}
+                  <div>
+                    <h3 className="text-sm font-bold group-hover:text-[var(--ch-green)] transition line-clamp-1">
+                      {list.title}
+                    </h3>
+                    <p className="text-xs text-[var(--ch-text-muted)] line-clamp-2 mt-0.5">
+                      {list.description}
+                    </p>
+                    <div className="flex items-center justify-between text-[11px] text-[var(--ch-text-muted)] mt-2">
+                      <span>{list.ownerName}</span>
+                      <span>♥ {list.likesCount} · {list.items.length} films</span>
+                    </div>
+                  </div>
+                </Link>
+              );
+            })}
+          </div>
         </div>
-      )}
+
+        {/* Friends Activity & Safety Snapshot */}
+        <div className="lg:col-span-5 space-y-3">
+          <div className="flex items-center justify-between border-b border-[var(--ch-border)] pb-2">
+            <h2 className="text-sm font-extrabold uppercase tracking-wider text-[var(--ch-text-muted)] inline-flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-[var(--ch-blue)]" />
+              Recent Friends Activity
+            </h2>
+            <Link href="/predictions" className="text-xs font-semibold text-[var(--ch-gold)] hover:underline">
+              Verdicts →
+            </Link>
+          </div>
+
+          <div className="ch-card rounded-xl divide-y divide-[var(--ch-border)]">
+            {activity.map((item) => {
+              const linkedMovie = item.movieId ? movieMap.get(item.movieId) : undefined;
+              return (
+                <div key={item.id} className="p-3 flex items-start justify-between gap-3 text-xs">
+                  <div className="space-y-0.5 min-w-0">
+                    <p className="font-semibold">
+                      <span className="text-[var(--ch-green)]">{item.actorName}</span>{' '}
+                      <span className="text-[var(--ch-text-muted)] font-normal">{item.summary}</span>
+                    </p>
+                    {linkedMovie && item.movieId && (
+                      <Link
+                        href={`/movies/${item.movieId}`}
+                        className="text-[11px] font-bold text-[var(--ch-gold)] hover:underline inline-block"
+                      >
+                        {linkedMovie.title} →
+                      </Link>
+                    )}
+                  </div>
+                  <span className="rounded px-1.5 py-0.5 ch-elevated text-[10px] uppercase shrink-0">
+                    {item.type.replace('_', ' ')}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="ch-card rounded-xl p-4 flex items-center justify-between gap-3">
+            <div className="space-y-0.5">
+              <p className="text-xs font-bold inline-flex items-center gap-1.5">
+                <Shield className="h-3.5 w-3.5 text-[var(--ch-green)]" />
+                Spoiler Shield + Tanglish Guard Active
+              </p>
+              <p className="text-[11px] text-[var(--ch-text-muted)]">
+                Zero plot spoilers until you mark a film watched. Passionate hype welcome, toxic abuse hidden.
+              </p>
+            </div>
+            <Link href="/guidelines" className="px-3 py-1.5 rounded-lg ch-elevated text-[11px] font-bold shrink-0">
+              Rules
+            </Link>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

@@ -189,7 +189,7 @@ export class MockCineHubRepository implements CineHubRepository {
       offlineQueue: [],
       reviewComments: [],
       watchlistByUser: {
-        'user-karthik': ['vetri-mugam', 'idhayam-2099', 'kaalai-vaasal', 'pamban-bridge'],
+        'user-karthik': ['jana-nayagan', 'parasakthi', 'karuppu', 'sardar-2'],
       },
       watchedByUser,
       lists: SEED_LISTS.map((l) => ({ ...l, items: [...l.items] })),

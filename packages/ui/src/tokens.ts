@@ -10,6 +10,8 @@ export interface CineThemeTokens {
   textMuted: string;
   gold: string;
   goldSoft: string;
+  signalGreen: string;
+  accentOrange: string;
   crimson: string;
   teal: string;
   emerald: string;
@@ -18,33 +20,37 @@ export interface CineThemeTokens {
 
 export const THEATRE_DARK_THEME: CineThemeTokens = {
   name: 'dark',
-  bg: '#08090D',
-  surface: '#11141E',
-  surfaceElevated: '#191D2B',
-  border: 'rgba(255,255,255,0.10)',
-  text: '#F5F6FA',
-  textMuted: '#9CA3AF',
+  bg: '#14181C',
+  surface: '#1F252B',
+  surfaceElevated: '#2C3440',
+  border: 'rgba(154,176,199,0.16)',
+  text: '#FFFFFF',
+  textMuted: '#9AB0C7',
   gold: '#F5B942',
   goldSoft: 'rgba(245,185,66,0.16)',
+  signalGreen: '#00E054',
+  accentOrange: '#FF8000',
   crimson: '#EF4444',
-  teal: '#14B8A6',
-  emerald: '#10B981',
-  tabBarBg: '#0D1017',
+  teal: '#40BCF4',
+  emerald: '#00E054',
+  tabBarBg: '#14181C',
 };
 
 export const THEATRE_LIGHT_THEME: CineThemeTokens = {
   name: 'light',
-  bg: '#F7F4EC',
+  bg: '#F4F5F7',
   surface: '#FFFFFF',
-  surfaceElevated: '#EFEAE0',
-  border: 'rgba(17,24,39,0.12)',
-  text: '#111827',
-  textMuted: '#4B5563',
+  surfaceElevated: '#E8ECF1',
+  border: 'rgba(20,24,28,0.12)',
+  text: '#14181C',
+  textMuted: '#556677',
   gold: '#B45309',
   goldSoft: 'rgba(180,83,9,0.12)',
+  signalGreen: '#00A83E',
+  accentOrange: '#E06D00',
   crimson: '#DC2626',
-  teal: '#0D9488',
-  emerald: '#059669',
+  teal: '#0284C7',
+  emerald: '#00A83E',
   tabBarBg: '#FFFFFF',
 };
 

@@ -28,6 +28,7 @@ export * from './supabaseRepository';
 export * from './tmdb';
 export { SEED_MOVIES, SEED_PEOPLE, SEED_CREDITS } from './seed/moviesAndPeople';
 export {
+  SEED_CONNECTIONS_PUZZLES,
   SEED_DAILY_PUZZLES,
   SEED_QUIZ_QUESTIONS,
   SEED_QUESTS,

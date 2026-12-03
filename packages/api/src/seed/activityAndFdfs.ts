@@ -31,7 +31,7 @@ function buildUsers(): User[] {
       id: 'user-karthik',
       handle: 'karthik_fdfs',
       displayName: 'Karthik Vela',
-      bio: '4AM FDFS loyalist · Madurai & Chennai theatre acoustics nerd.',
+      bio: '4AM FDFS loyalist · LCU & Mani Ratnam classics collector.',
       avatarColor: '#F5B942',
       city: 'Chennai',
       locale: 'en',
@@ -46,10 +46,10 @@ function buildUsers(): User[] {
       longestStreak: 14,
       streakFreezes: 1,
       lastActiveIstDate: '2026-12-02',
-      favoriteFourMovieIds: ['vetri-mugam', 'marudham-1994', 'nilavum-neruppum', 'mylapore-raaga'],
+      favoriteFourMovieIds: ['vikram', 'thalapathi', 'vada-chennai', 'maharaja'],
       tasteProfile: {
-        favoriteActors: ['Vikramaditya Raj', 'Pasupathi Vel'],
-        favoriteDirectors: ['K. Elango', 'Meera Krishnan'],
+        favoriteActors: ['Kamal Haasan', 'Vijay', 'Rajinikanth'],
+        favoriteDirectors: ['Lokesh Kanagaraj', 'Mani Ratnam', 'Vetrimaaran'],
         favoriteGenres: ['Action', 'Thriller', 'Drama'],
         favoriteEras: ['1990s', '2020s'],
       },
@@ -62,7 +62,7 @@ function buildUsers(): User[] {
       id: 'user-divya',
       handle: 'divya_kovai',
       displayName: 'Divya Natarajan',
-      bio: '90s Ilaiyaraaja/Deva melodies + tight thriller fan.',
+      bio: 'Ilaiyaraaja + Govind Vasantha melodies & tight thrillers.',
       avatarColor: '#38BDF8',
       city: 'Coimbatore',
       locale: 'en',
@@ -77,10 +77,10 @@ function buildUsers(): User[] {
       longestStreak: 18,
       streakFreezes: 2,
       lastActiveIstDate: '2026-12-03',
-      favoriteFourMovieIds: ['nilavum-neruppum', 'kaveri-blues', 'dhanushkodi-signal', 'marudham-1994'],
+      favoriteFourMovieIds: ['meiyazhagan', '96', 'kaithi', 'anbe-sivam'],
       tasteProfile: {
-        favoriteActors: ['Harish Kavin', 'Nila Selvan'],
-        favoriteDirectors: ['Meera Krishnan', 'Praveen Bharathi'],
+        favoriteActors: ['Vijay Sethupathi', 'Karthi'],
+        favoriteDirectors: ['C. Prem Kumar', 'Nithilan Swaminathan'],
         favoriteGenres: ['Thriller', 'Musical', 'Drama'],
         favoriteEras: ['1990s', '2010s', '2020s'],
       },
@@ -93,7 +93,7 @@ function buildUsers(): User[] {
       id: 'user-arjun',
       handle: 'madurai_arjun',
       displayName: 'Arjun Pandian',
-      bio: 'Vaigai FDFS Makkal founder · Peace Mode always.',
+      bio: 'Madurai FDFS Makkal founder · Peace Mode always.',
       avatarColor: '#FB7185',
       city: 'Madurai',
       locale: 'tanglish',
@@ -108,10 +108,10 @@ function buildUsers(): User[] {
       longestStreak: 11,
       streakFreezes: 1,
       lastActiveIstDate: '2026-12-03',
-      favoriteFourMovieIds: ['vetri-mugam', 'vaigai-puyal', 'kaalai-vaasal', 'marudham-1994'],
+      favoriteFourMovieIds: ['baashha', 'ghilli', 'asuran', 'vikram'],
       tasteProfile: {
-        favoriteActors: ['Vikramaditya Raj', 'Aravind Swaminathan'],
-        favoriteDirectors: ['K. Elango', 'Senthil Kumaravel'],
+        favoriteActors: ['Rajinikanth', 'Vijay', 'Dhanush'],
+        favoriteDirectors: ['Vetrimaaran', 'Lokesh Kanagaraj'],
         favoriteGenres: ['Action', 'Family'],
         favoriteEras: ['2000s', '2020s'],
       },
@@ -139,10 +139,10 @@ function buildUsers(): User[] {
       longestStreak: 22,
       streakFreezes: 2,
       lastActiveIstDate: '2026-12-03',
-      favoriteFourMovieIds: ['mylapore-raaga', 'vinyl-mazhai', 'idhayam-2099', 'kaveri-blues'],
+      favoriteFourMovieIds: ['alai-payuthey', 'bombay', 'ponniyin-selvan-1', 'pariyerum-perumal'],
       tasteProfile: {
-        favoriteActors: ['Kiran Ashwin', 'Nila Selvan'],
-        favoriteDirectors: ['Praveen Bharathi'],
+        favoriteActors: ['Kamal Haasan', 'R. Madhavan'],
+        favoriteDirectors: ['Mani Ratnam', 'Mari Selvaraj'],
         favoriteGenres: ['Musical', 'Romance', 'Drama'],
         favoriteEras: ['1990s', '2020s'],
       },
@@ -153,8 +153,8 @@ function buildUsers(): User[] {
     },
   ];
 
-  // Add 22 regular diaspora & TN fans + 4 low-trust brigade test accounts = 30 users total
   for (let i = 5; i <= 26; i++) {
+    const m = SEED_MOVIES[i % SEED_MOVIES.length];
     named.push({
       id: `user-fan-${i}`,
       handle: `kolly_fan_${i}`,
@@ -174,11 +174,11 @@ function buildUsers(): User[] {
       longestStreak: 4 + (i % 12),
       streakFreezes: 1,
       lastActiveIstDate: '2026-12-02',
-      favoriteFourMovieIds: [SEED_MOVIES[i % SEED_MOVIES.length].id],
+      favoriteFourMovieIds: [m.id, 'vikram', 'kaithi', 'maharaja'],
       tasteProfile: {
-        favoriteActors: [SEED_MOVIES[i % SEED_MOVIES.length].heroName],
-        favoriteDirectors: [SEED_MOVIES[i % SEED_MOVIES.length].directorName],
-        favoriteGenres: SEED_MOVIES[i % SEED_MOVIES.length].genres,
+        favoriteActors: [m.heroName],
+        favoriteDirectors: [m.directorName],
+        favoriteGenres: m.genres,
         favoriteEras: ['2010s', '2020s'],
       },
       badges: ['welcome_kollywood'],
@@ -224,25 +224,25 @@ function buildUsers(): User[] {
 export const SEED_USERS: User[] = buildUsers();
 
 const DIARY_REVIEWS = [
-  'Theatre-la BGM kolaveri level! Interval block standing ovation material.',
+  'Anirudh BGM theatre-la semma kolaveri! Interval block standing ovation material.',
   'அருமையான திரைக்கதை மற்றும் பின்னணி இசை. குடும்பத்துடன் பார்க்கலாம்!',
-  'First half konjam slow-aa irundhaalum second half elevation thookiduchu.',
-  'Pure 90s nostalgia — Deva-style percussion hits straight to the heart.',
-  'Tight thriller with zero forced songs. Watch it in a quiet theatre.',
-  'SPOILER: Climax-la villain turns out to be the missing brother from 1998!',
-  'Rewatched for the third time on Sun NXT — the interval dialogue still gives goosebumps.',
-  'Konjam overhype felt in the middle comedy track, otherwise solid weekend watch.',
+  'Meiyazhagan feels like a warm hug — Govind Vasantha strings stay with you for days.',
+  'Vetrimaaran raw storytelling hits straight to the soul. Zero wasted frames.',
+  'Maharaja screenplay structure is pure genius — don’t read spoilers before watching!',
+  'SPOILER: Climax-la the dustbin Lakshmi reveal and Anurag Kashyap twist left the theatre stunned!',
+  'Rewatched Thalapathi again — Ilaiyaraaja’s Rakkamma & Sunset frame are timeless.',
+  'Lubber Pandhu gully cricket rivalry + Sean Roldan folk vibe = 100% theatre joy.',
 ];
 
 function buildDiaryEntries(): DiaryEntry[] {
   const entries: DiaryEntry[] = [];
   const realUsers = SEED_USERS.filter((u) => !u.isFlaggedSuspicious);
   const mediums: DiaryEntry['medium'][] = ['theatre', 'ott', 'home'];
-  const ratings = [3.5, 4.0, 4.5, 5.0, 3.0, 4.5, 4.0, 2.5];
+  const ratings = [4.0, 4.5, 5.0, 4.5, 3.5, 5.0, 4.0, 3.0];
 
-  // Give primary demo user 'user-karthik' 18 rich logs across 2026 & decades for heatmap + Wrapped
+  // Give primary user 18 rich diary logs across real films (leaving jana-nayagan unwatched so Spoiler Shield is visible!)
   for (let k = 0; k < 18; k++) {
-    const movie = SEED_MOVIES[(k + 5) % SEED_MOVIES.length]; // leave vetri-mugam unwatched initially so Spoiler Shield shines!
+    const movie = SEED_MOVIES[(k + 5) % SEED_MOVIES.length];
     const month = String(1 + (k % 11)).padStart(2, '0');
     const day = String(3 + ((k * 3) % 24)).padStart(2, '0');
     const review = DIARY_REVIEWS[k % DIARY_REVIEWS.length];
@@ -255,7 +255,7 @@ function buildDiaryEntries(): DiaryEntry[] {
       liked: k % 4 !== 3,
       rewatch: k % 5 === 0,
       medium: mediums[k % mediums.length],
-      theatreOrPlatform: k % 3 === 0 ? 'Rohini Silver Screens' : movie.whereToWatch.ottPlatforms[0],
+      theatreOrPlatform: k % 3 === 0 ? 'Sathyam Cinemas' : movie.whereToWatch.ottPlatforms[0],
       companions: k % 2 === 0 ? ['@divya_kovai', '@madurai_arjun'] : [],
       tags: [movie.genres[0], movie.decade],
       reviewText: review,
@@ -266,7 +266,6 @@ function buildDiaryEntries(): DiaryEntry[] {
     });
   }
 
-  // Generate 310 more diary entries across the remaining 25 real fans -> 328 total diary entries!
   for (let i = 0; i < 310; i++) {
     const user = realUsers[(i + 1) % realUsers.length];
     const movie = SEED_MOVIES[i % SEED_MOVIES.length];
@@ -282,7 +281,7 @@ function buildDiaryEntries(): DiaryEntry[] {
       liked: i % 3 !== 0,
       rewatch: i % 7 === 0,
       medium: mediums[i % mediums.length],
-      theatreOrPlatform: i % 3 === 0 ? 'Sathyam Cinemas' : movie.whereToWatch.ottPlatforms[0],
+      theatreOrPlatform: i % 3 === 0 ? 'Rohini Silver Screens' : movie.whereToWatch.ottPlatforms[0],
       tags: [movie.genres[0]],
       reviewText: review,
       containsSpoilers: Boolean(review?.startsWith('SPOILER')),
@@ -299,75 +298,75 @@ export const SEED_DIARY_ENTRIES: DiaryEntry[] = buildDiaryEntries();
 
 export const SEED_LISTS: MovieList[] = [
   {
-    id: 'list-pongal-specials',
-    ownerUserId: 'user-priya',
-    ownerName: 'Priya Sundar',
-    title: 'Pongal Specials & Family Crowd-Pleasers',
-    description: 'Essential festival entertainers that turn theatres into Thiruvizha.',
-    ranked: false,
-    isEditorial: true,
-    collaboratorIds: ['user-karthik'],
-    items: [
-      { movieId: 'kaalai-vaasal', note: 'Pollachi drums + 3 brothers reunion', rank: 1 },
-      { movieId: 'pongal-parambarai', note: 'Non-stop Pongal comedy chaos', rank: 2 },
-      { movieId: 'pollachi-thiruvizha', note: 'Heartwarming joint-family climax', rank: 3 },
-      { movieId: 'nellai-halwa', note: 'Classic Sunday afternoon rewatch', rank: 4 },
-    ],
-    likesCount: 148,
-    createdAt: '2026-11-10T10:00:00Z',
-  },
-  {
-    id: 'list-underrated-gems',
-    ownerUserId: 'user-divya',
-    ownerName: 'Divya Natarajan',
-    title: 'Underrated Kollywood Gems',
-    description: 'Brilliant scripts that deserve way more love on your watchlist.',
-    ranked: true,
-    isEditorial: true,
-    collaboratorIds: [],
-    items: [
-      { movieId: 'marudham-1994', note: 'Pasupathi career-defining turn', rank: 1 },
-      { movieId: 'dhanushkodi-signal', note: 'Atmospheric coastal mystery', rank: 2 },
-      { movieId: 'kaveri-blues', note: 'Soulful indie drama', rank: 3 },
-      { movieId: 'pamban-bridge', note: 'Edge-of-seat bridge standoff', rank: 4 },
-    ],
-    likesCount: 112,
-    createdAt: '2026-11-14T12:00:00Z',
-  },
-  {
-    id: 'list-90s-rivalry',
+    id: 'list-lcu-universe',
     ownerUserId: 'user-karthik',
     ownerName: 'Karthik Vela',
-    title: '90s Mass & Classics Marathon',
-    description: 'Celebrating the golden 90s theatre magic and Deva percussion.',
+    title: 'Lokesh Cinematic Universe & High-Octane Action',
+    description: 'From Kaithi’s biryani night to Vikram, Leo & Coolie — essential adrenaline.',
     ranked: true,
     isEditorial: true,
     collaboratorIds: ['user-arjun'],
     items: [
-      { movieId: 'marudham-1994', note: 'Unmatched interval block', rank: 1 },
-      { movieId: '90s-raja', note: 'Pure swagger & comedy', rank: 2 },
-      { movieId: 'mylapore-raaga', note: 'Timeless Carnatic fusion', rank: 3 },
-      { movieId: 'kanchipuram-silk', note: 'Every family loved this', rank: 4 },
+      { movieId: 'kaithi', note: 'Zero songs, non-stop 4-hour night tension', rank: 1 },
+      { movieId: 'vikram', note: 'Interval mask reveal & Rolex finale', rank: 2 },
+      { movieId: 'leo', note: 'Coffee shop action choreography', rank: 3 },
+      { movieId: 'coolie', note: 'Rajini in pure Lokesh mode', rank: 4 },
     ],
-    likesCount: 94,
-    createdAt: '2026-11-20T09:00:00Z',
+    likesCount: 284,
+    createdAt: '2026-11-10T10:00:00Z',
   },
   {
-    id: 'list-best-bgm',
-    ownerUserId: 'user-priya',
-    ownerName: 'Priya Sundar',
-    title: 'Best BGM Films (Speaker-Shaking Scores)',
-    description: 'Soundtracks that turn a 4AM screening into an electric concert.',
+    id: 'list-2024-26-essentials',
+    ownerUserId: 'user-divya',
+    ownerName: 'Divya Natarajan',
+    title: '2024–2026 Tamil Cinema Must-Watches',
+    description: 'Word-of-mouth gems and massive theatre spectacles from the past 3 years.',
     ranked: false,
     isEditorial: true,
     collaboratorIds: [],
     items: [
-      { movieId: 'vetri-mugam', note: 'Thamanathan Parai + brass theme', rank: 1 },
-      { movieId: 'nilavum-neruppum', note: 'Aadhav oceanic synth pulse', rank: 2 },
-      { movieId: 'idhayam-2099', note: 'Carnatic meets cyberpunk vinyl', rank: 3 },
-      { movieId: 'vikramadithan', note: 'Roaring elevation BGM', rank: 4 },
+      { movieId: 'maharaja', note: 'Masterclass nonlinear screenplay', rank: 1 },
+      { movieId: 'meiyazhagan', note: 'Pure warmth & nostalgia', rank: 2 },
+      { movieId: 'amaran', note: 'Heart-wrenching valor', rank: 3 },
+      { movieId: 'lubber-pandhu', note: 'Joyful gully cricket rivalry', rank: 4 },
     ],
-    likesCount: 176,
+    likesCount: 236,
+    createdAt: '2026-11-14T12:00:00Z',
+  },
+  {
+    id: 'list-mani-ratnam-classics',
+    ownerUserId: 'user-priya',
+    ownerName: 'Priya Sundar',
+    title: 'Mani Ratnam × Ilaiyaraaja & A. R. Rahman',
+    description: 'Timeless frames and immortal scores across 4 decades.',
+    ranked: true,
+    isEditorial: true,
+    collaboratorIds: [],
+    items: [
+      { movieId: 'nayakan', note: 'Kamal Haasan’s monumental Velu Naicker', rank: 1 },
+      { movieId: 'thalapathi', note: 'Surya & Deva under golden sunsets', rank: 2 },
+      { movieId: 'bombay', note: 'ARR’s towering emotional symphony', rank: 3 },
+      { movieId: 'alai-payuthey', note: 'Every train ride feels like Karthik & Shakti', rank: 4 },
+    ],
+    likesCount: 312,
+    createdAt: '2026-11-20T09:00:00Z',
+  },
+  {
+    id: 'list-vetri-social-epics',
+    ownerUserId: 'user-arjun',
+    ownerName: 'Arjun Pandian',
+    title: 'Raw & Unflinching Tamil Drama',
+    description: 'Gritty, fearless cinema from Vetrimaaran, Mari Selvaraj & Selvaraghavan.',
+    ranked: false,
+    isEditorial: true,
+    collaboratorIds: [],
+    items: [
+      { movieId: 'vada-chennai', note: 'North Madras saga for the ages', rank: 1 },
+      { movieId: 'asuran', note: 'Sivasamy’s roar in the climax', rank: 2 },
+      { movieId: 'pariyerum-perumal', note: 'Deeply moving & vital', rank: 3 },
+      { movieId: 'pudhupettai', note: 'Kokki Kumar & Yuvan’s cult BGM', rank: 4 },
+    ],
+    likesCount: 198,
     createdAt: '2026-11-25T15:00:00Z',
   },
 ];
@@ -375,7 +374,7 @@ export const SEED_LISTS: MovieList[] = [
 export const SEED_FOLLOWS: FollowRelation[] = [
   { followerId: 'user-karthik', targetType: 'user', targetId: 'user-divya', createdAt: '2026-10-01T10:00:00Z' },
   { followerId: 'user-karthik', targetType: 'user', targetId: 'user-arjun', createdAt: '2026-10-02T10:00:00Z' },
-  { followerId: 'user-karthik', targetType: 'person', targetId: 'dir-elango', createdAt: '2026-10-05T10:00:00Z' },
+  { followerId: 'user-karthik', targetType: 'person', targetId: 'dir-lokesh', createdAt: '2026-10-05T10:00:00Z' },
   { followerId: 'user-karthik', targetType: 'club', targetId: 'club-chennai-bgm', createdAt: '2026-10-06T10:00:00Z' },
 ];
 
@@ -386,8 +385,8 @@ export const SEED_ACTIVITY: ActivityEvent[] = [
     actorName: 'Divya Natarajan',
     actorHandle: 'divya_kovai',
     type: 'diary_log',
-    movieId: 'nilavum-neruppum',
-    summary: 'logged Nilavum Neruppum (4.5★) · Theatre at Broadway Cinemas',
+    movieId: 'meiyazhagan',
+    summary: 'logged Meiyazhagan (5.0★) · “One of the warmest Tamil films ever made”',
     createdAt: '2026-12-03T10:15:00+05:30',
   },
   {
@@ -396,7 +395,7 @@ export const SEED_ACTIVITY: ActivityEvent[] = [
     actorName: 'Arjun Pandian',
     actorHandle: 'madurai_arjun',
     type: 'game_win',
-    summary: 'solved Daily Cine-dle in 3/6 tries 🔥 (+85 XP)',
+    summary: 'solved Kollywood Connections with 0 mistakes 🟩🟨🟦🟪 (+90 XP)',
     createdAt: '2026-12-03T09:30:00+05:30',
   },
   {
@@ -405,13 +404,12 @@ export const SEED_ACTIVITY: ActivityEvent[] = [
     actorName: 'Priya Sundar',
     actorHandle: 'priya_bgm',
     type: 'list_created',
-    targetId: 'list-best-bgm',
-    summary: 'curated "Best BGM Films (Speaker-Shaking Scores)"',
+    targetId: 'list-mani-ratnam-classics',
+    summary: 'curated "Mani Ratnam × Ilaiyaraaja & A. R. Rahman"',
     createdAt: '2026-12-02T20:00:00+05:30',
   },
 ];
 
-// 215+ Live FDFS Posts (including spoilers, auto-retagged spoilers, mild banter, abuse, piracy, brigading)
 function buildLivePosts(): LivePost[] {
   const posts: LivePost[] = [];
   const baseMs = new Date('2026-12-03T11:30:00+05:30').getTime();
@@ -426,17 +424,16 @@ function buildLivePosts(): LivePost[] {
     starRating: number;
     reactions: Record<ReactionEmojiType, number>;
   }> = [
-    { movieId: 'vetri-mugam', text: '4AM FDFS Rohini theatre confetti blast!! Semma mass title card 🔥', phase: 'before_show', momentTag: 'intro', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 34, goosebumps: 28, emotional: 2, boring: 0, mokkai: 0 } },
-    { movieId: 'vetri-mugam', text: 'Thamanathan BGM kolaveri performance! Speakers shaking literally.', phase: 'intro', momentTag: 'bgm', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 41, goosebumps: 37, emotional: 1, boring: 0, mokkai: 0 } },
-    { movieId: 'vetri-mugam', text: 'Interval block is pure thug life sambavam!! Nobody sat down for 5 minutes.', phase: 'interval', momentTag: 'interval_block', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 52, goosebumps: 48, emotional: 3, boring: 1, mokkai: 0 } },
-    { movieId: 'vetri-mugam', text: 'இடைவேளை காட்சி சும்மா தெறிக்க விட்டுட்டாங்க! இசை அருமை.', phase: 'interval', momentTag: 'interval_block', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 31, goosebumps: 27, emotional: 2, boring: 0, mokkai: 0 } },
-    { movieId: 'vetri-mugam', text: 'SPOILER: In the interval twist, Vikramaditya is actually the undercover commissioner!', phase: 'interval', momentTag: 'interval_block', spoilerTag: 'contains_spoilers', starRating: 5, reactions: { mass: 26, goosebumps: 33, emotional: 4, boring: 0, mokkai: 0 } },
-    { movieId: 'vetri-mugam', text: 'Climax-la Pasupathi character dies in the temple courtyard — full tears!', phase: 'climax', momentTag: 'climax', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 21, goosebumps: 25, emotional: 38, boring: 0, mokkai: 0 } },
-    { movieId: 'vetri-mugam', text: 'Climax stunt + Parai score = 100/100 blockbuster! Zero spoilers, go watch FDFS!', phase: 'after_show', momentTag: 'climax', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 58, goosebumps: 51, emotional: 14, boring: 1, mokkai: 0 } },
-    { movieId: 'nilavum-neruppum', text: 'Dhanushkodi ocean visuals in 4K look international. Tense mood from frame 1.', phase: 'intro', momentTag: 'intro', spoilerTag: 'spoiler_free', starRating: 4, reactions: { mass: 14, goosebumps: 22, emotional: 3, boring: 1, mokkai: 0 } },
-    { movieId: 'nilavum-neruppum', text: 'பின்னணி இசை சும்மா மிரட்டல்! த்ரில்லர் ரசிகர்களுக்கு செம்ம விருந்து.', phase: 'interval', momentTag: 'bgm', spoilerTag: 'spoiler_free', starRating: 4.5, reactions: { mass: 18, goosebumps: 24, emotional: 2, boring: 2, mokkai: 0 } },
-    { movieId: 'nilavum-neruppum', text: 'Second half drags around the lab interrogation scene. Needed tighter cuts.', phase: 'post_interval', momentTag: 'general', spoilerTag: 'spoiler_free', starRating: 3, reactions: { mass: 4, goosebumps: 3, emotional: 2, boring: 14, mokkai: 7 } },
-    { movieId: 'nilavum-neruppum', text: 'SPOILER: The radio voice from 1998 turns out to be Harish Kavin from another timeline!', phase: 'climax', momentTag: 'climax', spoilerTag: 'contains_spoilers', starRating: 4.5, reactions: { mass: 19, goosebumps: 31, emotional: 9, boring: 2, mokkai: 0 } },
+    { movieId: 'jana-nayagan', text: '4AM FDFS Rohini theatre confetti blast!! Anirudh intro BGM semma mass 🔥', phase: 'before_show', momentTag: 'intro', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 42, goosebumps: 36, emotional: 3, boring: 0, mokkai: 0 } },
+    { movieId: 'jana-nayagan', text: 'Anirudh kolaveri performance during the title card! Speakers shaking literally.', phase: 'intro', momentTag: 'bgm', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 48, goosebumps: 41, emotional: 2, boring: 0, mokkai: 0 } },
+    { movieId: 'jana-nayagan', text: 'Interval block is pure thug life sambavam!! Nobody sat down for 5 minutes.', phase: 'interval', momentTag: 'interval_block', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 56, goosebumps: 51, emotional: 4, boring: 1, mokkai: 0 } },
+    { movieId: 'jana-nayagan', text: 'இடைவேளை காட்சி சும்மா தெறிக்க விட்டுட்டாங்க! வினோத் எழுத்து அருமை.', phase: 'interval', momentTag: 'interval_block', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 34, goosebumps: 29, emotional: 3, boring: 0, mokkai: 0 } },
+    { movieId: 'jana-nayagan', text: 'SPOILER: In the interval twist, Bobby Deol’s character reveals the hidden 1996 file!', phase: 'interval', momentTag: 'interval_block', spoilerTag: 'contains_spoilers', starRating: 5, reactions: { mass: 26, goosebumps: 33, emotional: 4, boring: 0, mokkai: 0 } },
+    { movieId: 'jana-nayagan', text: 'Climax speech + final fight elevation = 100/100 FDFS celebration! Go watch!', phase: 'after_show', momentTag: 'climax', spoilerTag: 'spoiler_free', starRating: 5, reactions: { mass: 62, goosebumps: 54, emotional: 18, boring: 1, mokkai: 0 } },
+    { movieId: 'parasakthi', text: '1960s Madras production design looks authentic! Sudha Kongara sets the mood right from frame 1.', phase: 'intro', momentTag: 'intro', spoilerTag: 'spoiler_free', starRating: 4.5, reactions: { mass: 19, goosebumps: 26, emotional: 8, boring: 0, mokkai: 0 } },
+    { movieId: 'parasakthi', text: 'ஜி. வி. பிரகாஷ் பின்னணி இசை சும்மா மிரட்டல்! சிவகார்த்திகேயன் அசத்தல்.', phase: 'interval', momentTag: 'bgm', spoilerTag: 'spoiler_free', starRating: 4.5, reactions: { mass: 24, goosebumps: 28, emotional: 11, boring: 1, mokkai: 0 } },
+    { movieId: 'parasakthi', text: 'Second half courtroom sequence hits deep emotionally. Ravi Mohan shines too.', phase: 'post_interval', momentTag: 'general', spoilerTag: 'spoiler_free', starRating: 4.5, reactions: { mass: 15, goosebumps: 22, emotional: 31, boring: 1, mokkai: 0 } },
+    { movieId: 'parasakthi', text: 'SPOILER: In the climax twist, the two brothers reunite on the assembly steps!', phase: 'climax', momentTag: 'climax', spoilerTag: 'contains_spoilers', starRating: 4.5, reactions: { mass: 19, goosebumps: 31, emotional: 19, boring: 0, mokkai: 0 } },
   ];
 
   for (let i = 0; i < 208; i++) {
@@ -468,15 +465,14 @@ function buildLivePosts(): LivePost[] {
     });
   }
 
-  // Add special moderation cases (brigading, piracy link, mild banter, abuse)
   const specials = [
-    { userId: 'user-bot-1', movieId: 'vetri-mugam', text: 'Complete disaster sleeping movie waste of money!!', mins: 5 },
-    { userId: 'user-bot-2', movieId: 'vetri-mugam', text: 'Complete disaster sleeping movie waste of money!!', mins: 4 },
-    { userId: 'user-bot-3', movieId: 'vetri-mugam', text: 'Complete disaster sleeping movie waste of money!!', mins: 3 },
-    { userId: 'user-bot-4', movieId: 'vetri-mugam', text: 'Complete disaster sleeping movie waste of money!!', mins: 2 },
-    { userId: 'user-bot-1', movieId: 'vetri-mugam', text: 'DM for HD print telegram link t.me/fakeleak99', mins: 12 },
-    { userId: 'user-bot-2', movieId: 'nilavum-neruppum', text: 'otha baadu fans praising this film', mins: 16 },
-    { userId: 'user-bot-3', movieId: 'vetri-mugam', text: 'poda loosu paid PR clown fans overhyping everything', mins: 20 },
+    { userId: 'user-bot-1', movieId: 'jana-nayagan', text: 'Complete disaster sleeping movie waste of money!!', mins: 5 },
+    { userId: 'user-bot-2', movieId: 'jana-nayagan', text: 'Complete disaster sleeping movie waste of money!!', mins: 4 },
+    { userId: 'user-bot-3', movieId: 'jana-nayagan', text: 'Complete disaster sleeping movie waste of money!!', mins: 3 },
+    { userId: 'user-bot-4', movieId: 'jana-nayagan', text: 'Complete disaster sleeping movie waste of money!!', mins: 2 },
+    { userId: 'user-bot-1', movieId: 'jana-nayagan', text: 'DM for HD print telegram link t.me/fakeleak99', mins: 12 },
+    { userId: 'user-bot-2', movieId: 'parasakthi', text: 'otha baadu fans praising this film', mins: 16 },
+    { userId: 'user-bot-3', movieId: 'jana-nayagan', text: 'poda loosu paid PR clown fans overhyping everything', mins: 20 },
   ];
 
   specials.forEach((sp, idx) => {
@@ -510,7 +506,7 @@ export const SEED_LIVE_REPLIES: LiveReply[] = [
   {
     id: 'lrep-1',
     postId: SEED_LIVE_POSTS[0]?.id ?? 'live-seed-1',
-    movieId: 'vetri-mugam',
+    movieId: 'jana-nayagan',
     userId: 'user-divya',
     authorName: 'Divya Natarajan',
     authorHandle: 'divya_kovai',
@@ -522,47 +518,47 @@ export const SEED_LIVE_REPLIES: LiveReply[] = [
 
 export const SEED_INTERVAL_VOTES: IntervalVote[] = [
   ...Array.from({ length: 18 }, (_, i) => ({
-    id: `iv-vm-${i}`,
-    movieId: 'vetri-mugam',
+    id: `iv-jn-${i}`,
+    movieId: 'jana-nayagan',
     userId: `seed-voter-${i}`,
     choice: (i < 13 ? 'mass' : i < 17 ? 'good' : 'average') as IntervalPollChoice,
     createdAt: '2026-12-03T07:30:00+05:30',
   })),
   ...Array.from({ length: 14 }, (_, i) => ({
-    id: `iv-nn-${i}`,
-    movieId: 'nilavum-neruppum',
-    userId: `seed-voter-nn-${i}`,
-    choice: (i < 4 ? 'mass' : i < 10 ? 'good' : i < 12 ? 'average' : 'boring') as IntervalPollChoice,
+    id: `iv-ps-${i}`,
+    movieId: 'parasakthi',
+    userId: `seed-voter-ps-${i}`,
+    choice: (i < 6 ? 'mass' : i < 12 ? 'good' : 'average') as IntervalPollChoice,
     createdAt: '2026-12-03T08:30:00+05:30',
   })),
 ];
 
 export const SEED_CHECKINS: TheatreCheckin[] = [
-  { id: 'chk-1', movieId: 'vetri-mugam', userId: 'user-karthik', theatreName: 'Rohini Silver Screens', city: 'Chennai', showLabel: '4:00 AM FDFS', createdAt: '2026-12-03T03:45:00+05:30' },
-  { id: 'chk-2', movieId: 'vetri-mugam', userId: 'user-arjun', theatreName: 'Vetri Cinemas', city: 'Madurai', showLabel: '4:00 AM FDFS', createdAt: '2026-12-03T03:50:00+05:30' },
-  { id: 'chk-3', movieId: 'vetri-mugam', userId: 'user-divya', theatreName: 'Broadway Cinemas', city: 'Coimbatore', showLabel: '7:30 AM Morning', createdAt: '2026-12-03T07:15:00+05:30' },
-  { id: 'chk-4', movieId: 'nilavum-neruppum', userId: 'user-fan-5', theatreName: 'LA Cinema', city: 'Trichy', showLabel: '9:00 AM Show', createdAt: '2026-12-03T08:45:00+05:30' },
+  { id: 'chk-1', movieId: 'jana-nayagan', userId: 'user-karthik', theatreName: 'Rohini Silver Screens', city: 'Chennai', showLabel: '4:00 AM FDFS', createdAt: '2026-12-03T03:45:00+05:30' },
+  { id: 'chk-2', movieId: 'jana-nayagan', userId: 'user-arjun', theatreName: 'Vetri Cinemas', city: 'Madurai', showLabel: '4:00 AM FDFS', createdAt: '2026-12-03T03:50:00+05:30' },
+  { id: 'chk-3', movieId: 'jana-nayagan', userId: 'user-divya', theatreName: 'Broadway Cinemas', city: 'Coimbatore', showLabel: '7:30 AM Morning', createdAt: '2026-12-03T07:15:00+05:30' },
+  { id: 'chk-4', movieId: 'parasakthi', userId: 'user-fan-5', theatreName: 'Sathyam Cinemas', city: 'Chennai', showLabel: '9:00 AM Show', createdAt: '2026-12-03T08:45:00+05:30' },
 ];
 
 export const SEED_INVITES: InviteRecord[] = [
-  { id: 'inv-1', inviterUserId: 'user-arjun', clubId: 'club-vaigai-rasigar', code: 'VAIGAI-FDFS', clicks: 94, conversions: 68, createdAt: '2026-11-01T08:00:00Z' },
-  { id: 'inv-2', inviterUserId: 'user-karthik', clubId: 'club-chennai-bgm', code: 'CHENNAI-BGM', clicks: 71, conversions: 54, createdAt: '2026-11-05T08:00:00Z' },
+  { id: 'inv-1', inviterUserId: 'user-arjun', clubId: 'club-vaigai-rasigar', code: 'MADURAI-FDFS', clicks: 94, conversions: 68, createdAt: '2026-11-01T08:00:00Z' },
+  { id: 'inv-2', inviterUserId: 'user-karthik', clubId: 'club-chennai-bgm', code: 'CHENNAI-LCU', clicks: 71, conversions: 54, createdAt: '2026-11-05T08:00:00Z' },
 ];
 
 export const SEED_PREDICTIONS: Prediction[] = (() => {
   const rows: Prediction[] = [
-    { id: 'pred-1', movieId: 'kaalai-vaasal', userId: 'user-karthik', predictedVerdict: 'Blockbuster', collectionBand: '150Cr+', resolved: false, createdAt: '2026-12-01T10:00:00Z' },
-    { id: 'pred-2', movieId: 'vetri-mugam', userId: 'user-divya', predictedVerdict: 'Blockbuster', collectionBand: '150Cr+', pointsAwarded: 75, resolved: true, createdAt: '2026-11-28T10:00:00Z' },
+    { id: 'pred-1', movieId: 'sardar-2', userId: 'user-karthik', predictedVerdict: 'Blockbuster', collectionBand: '150Cr+', resolved: false, createdAt: '2026-12-01T10:00:00Z' },
+    { id: 'pred-2', movieId: 'jana-nayagan', userId: 'user-divya', predictedVerdict: 'Blockbuster', collectionBand: '150Cr+', pointsAwarded: 75, resolved: true, createdAt: '2026-11-28T10:00:00Z' },
   ];
   const targets = [
-    { id: 'vetri-mugam', dist: ['Blockbuster', 'Blockbuster', 'Blockbuster', 'Hit', 'Blockbuster', 'Hit', 'Average'] as const, band: '150Cr+' as const },
-    { id: 'nilavum-neruppum', dist: ['Hit', 'Hit', 'Blockbuster', 'Average', 'Hit', 'Average', 'Hit'] as const, band: '75-150Cr' as const },
-    { id: 'idhayam-2099', dist: ['Hit', 'Blockbuster', 'Hit', 'Average', 'Hit', 'Blockbuster'] as const, band: '75-150Cr' as const },
-    { id: 'kaalai-vaasal', dist: ['Blockbuster', 'Blockbuster', 'Hit', 'Blockbuster', 'Blockbuster', 'Hit'] as const, band: '150Cr+' as const },
-    { id: 'pongal-parambarai', dist: ['Hit', 'Average', 'Hit', 'Blockbuster', 'Hit', 'Average'] as const, band: '75-150Cr' as const },
-    { id: 'vaigai-puyal', dist: ['Blockbuster', 'Hit', 'Blockbuster', 'Hit'] as const, band: '150Cr+' as const },
-    { id: 'dhanushkodi-signal', dist: ['Hit', 'Average', 'Hit', 'Hit'] as const, band: '25-75Cr' as const },
-    { id: 'vikramadithan', dist: ['Blockbuster', 'Blockbuster', 'Hit', 'Blockbuster'] as const, band: '150Cr+' as const },
+    { id: 'jana-nayagan', dist: ['Blockbuster', 'Blockbuster', 'Blockbuster', 'Hit', 'Blockbuster', 'Hit', 'Average'] as const, band: '150Cr+' as const },
+    { id: 'parasakthi', dist: ['Hit', 'Blockbuster', 'Hit', 'Blockbuster', 'Hit', 'Average', 'Hit'] as const, band: '75-150Cr' as const },
+    { id: 'karuppu', dist: ['Hit', 'Blockbuster', 'Hit', 'Average', 'Hit', 'Blockbuster'] as const, band: '75-150Cr' as const },
+    { id: 'sardar-2', dist: ['Blockbuster', 'Hit', 'Hit', 'Blockbuster', 'Hit', 'Average'] as const, band: '150Cr+' as const },
+    { id: 'vaa-vaathiyaar', dist: ['Hit', 'Average', 'Hit', 'Blockbuster', 'Hit', 'Average'] as const, band: '75-150Cr' as const },
+    { id: 'coolie', dist: ['Blockbuster', 'Hit', 'Blockbuster', 'Hit'] as const, band: '150Cr+' as const },
+    { id: 'thug-life', dist: ['Hit', 'Average', 'Hit', 'Hit'] as const, band: '150Cr+' as const },
+    { id: 'retro', dist: ['Hit', 'Blockbuster', 'Hit', 'Hit'] as const, band: '75-150Cr' as const },
   ];
   let idx = 3;
   for (const t of targets) {
@@ -586,7 +582,7 @@ export const SEED_REPORTS: ReportAppeal[] = [
     id: 'rep-1',
     targetType: 'post',
     targetId: 'live-special-7',
-    movieId: 'vetri-mugam',
+    movieId: 'jana-nayagan',
     userId: 'user-fan-5',
     kind: 'appeal',
     reason: 'Tanglish banter between friends, no personal abuse meant.',

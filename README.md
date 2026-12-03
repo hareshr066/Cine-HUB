@@ -9,15 +9,15 @@
 
 - **`apps/mobile`** (**Primary App** — Expo SDK 58 + Expo Router + Reanimated + FlashList + Haptics + Noto Sans Tamil)
   - **5 Tabs**: `Home`, `Discover`, `Log (+)`, `Play`, `Profile`
-  - **Modals & Screens**: Onboarding (`onboarding`), Movie Detail (`movie/[id]`), FDFS Live Hub (`live/[id]`), Kollywood Arcade (`games/[slug]` — 10 games), Fan Clubs (`clubs`), Cine Wrapped (`wrapped`), Settings/Privacy (`settings`)
+  - **Modals & Screens**: Onboarding (`onboarding`), Movie Detail (`movie/[id]`), FDFS Live Hub (`live/[id]`), Kollywood Arcade (`games/[slug]` — 12 games including Kollywood Connections & Higher/Lower), Fan Clubs (`clubs`), Cine Wrapped (`wrapped`), Settings/Privacy (`settings`)
 - **`packages/core`** (100% pure TypeScript, Vitest-tested):
-  - Diary & half-star types, i18n (`EN` / `தமிழ்` / `Tanglish`), XP/Levels & IST (`Asia/Kolkata`) streak freezes, 10-game engines, Tamil/Tanglish search & explainable recommendations + Movie Night Picker, Spoiler Shield, Tanglish moderation pipeline, Verdict Forecast, and Cine Wrapped.
+  - Diary & half-star types, i18n (`EN` / `தமிழ்` / `Tanglish`), XP/Levels & IST (`Asia/Kolkata`) streak freezes, 12 game engines, Tamil/Tanglish search & explainable recommendations + Movie Night Picker, Spoiler Shield, Tanglish moderation pipeline, Verdict Forecast, and Cine Wrapped.
 - **`packages/api`** (Typed repository + TMDB adapter + offline queue):
-  - `MockCineHubRepository` (42 Tamil films, 30 users, 328 diary entries, 320 quiz questions, 30 daily puzzles, 20 quests, 3 fan clubs, 215+ live FDFS posts)
+  - `MockCineHubRepository` (43 verified Tamil films 1987–2026, 30 real stars/directors/composers, 328 diary entries, 320 trivia questions, 32 daily puzzles, 20 quests, 3 fan clubs, 215+ live FDFS posts)
   - `SupabaseCineHubRepository` (Postgres, Auth, Realtime, RLS)
-  - `CachedTmdbProvider` (with required TMDB attribution and zero-key placeholder fallback)
-- **`packages/ui`** (Shared Theatre Dark & Light tokens, spacing, radii, typography, 44px touch targets)
-- **`apps/web`** (**Secondary App** — Next.js App Router + PWA + App-Store Landing + Moderator/Quiz Admin Desk at `/admin`)
+  - `CachedTmdbProvider` (with required TMDB attribution and zero-key SVG poster fallback)
+- **`packages/ui`** (Shared Letterboxd-obsidian Dark & Light tokens, spacing, radii, typography, 44px touch targets)
+- **`apps/web`** (**Secondary App** — Next.js App Router + PWA + Letterboxd-style Film Diary (`/diary`), Arcade (`/arcade`), Live FDFS Film Pages, & Moderator Desk (`/admin`))
 
 ---
 
@@ -88,6 +88,15 @@ npx eas-cli@latest build --platform ios --profile production
 npx eas-cli@latest submit --platform android --profile production
 npx eas-cli@latest submit --platform ios --profile production
 ```
+
+---
+
+## 5. Deploy Web App to Vercel
+
+Configured via [`vercel.json`](./vercel.json):
+1. Import the repository (`hareshr066/Cine-HUB`) in Vercel.
+2. Keep root directory `.` — `vercel.json` automatically builds `apps/web` (`npm run web:build`) and outputs `apps/web/.next`.
+3. Optionally add `NEXT_PUBLIC_TMDB_API_KEY`, `NEXT_PUBLIC_SUPABASE_URL`, and `NEXT_PUBLIC_SUPABASE_ANON_KEY` in Vercel Project Settings -> Environment Variables.
 
 ### Store Listing Checklist
 - [ ] Replace placeholder icons in `apps/mobile/assets/` with final 1024×1024 Cine Hub artwork

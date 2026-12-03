@@ -63,9 +63,9 @@ export function computeCineWrapped(input: {
 
   const totalWatched = effectiveLogs.length;
   const topGenre = topKey(genreCounts, 'Action');
-  const topDirector = topKey(dirCounts, 'K. Elango');
-  const topActor = topKey(actorCounts, 'Vikramaditya Raj');
-  const topMusicDirector = topKey(musicCounts, 'Aadhav R.');
+  const topDirector = topKey(dirCounts, 'Lokesh Kanagaraj');
+  const topActor = topKey(actorCounts, 'Kamal Haasan');
+  const topMusicDirector = topKey(musicCounts, 'Anirudh Ravichander');
 
   const personaTitle =
     theatreCount >= Math.max(2, totalWatched * 0.5)

@@ -10,7 +10,7 @@ import {
 } from '@/store/useAppStore';
 import { RADII, SPACING, TOUCH_TARGET_MIN } from '@cine-hub/ui';
 
-const ACTORS = ['Vikramaditya Raj', 'Harish Kavin', 'Nila Selvan', 'Aravind Swaminathan', 'Kiran Ashwin'];
+const ACTORS = ['Vijay', 'Kamal Haasan', 'Rajinikanth', 'Suriya', 'Vijay Sethupathi'];
 const GENRES = ['Action', 'Thriller', 'Drama', 'Musical', 'Comedy', 'Family', 'Sci-Fi'];
 const ERAS = ['1980s', '1990s', '2000s', '2010s', '2020s'];
 
@@ -18,7 +18,7 @@ export default function OnboardingScreen() {
   const router = useRouter();
   const { tokens, locale, setLocale, refreshUserState, bumpRevision } = useAppStore();
   const [movies, setMovies] = useState<Movie[]>([]);
-  const [favActors, setFavActors] = useState<string[]>(['Vikramaditya Raj']);
+  const [favActors, setFavActors] = useState<string[]>(['Vijay']);
   const [favGenres, setFavGenres] = useState<string[]>(['Action', 'Thriller']);
   const [favEras, setFavEras] = useState<string[]>(['1990s', '2020s']);
   const [quickRatings, setQuickRatings] = useState<Record<string, number>>({});
@@ -49,7 +49,7 @@ export default function OnboardingScreen() {
       locale,
       tasteProfile: {
         favoriteActors: favActors,
-        favoriteDirectors: ['K. Elango', 'Meera Krishnan'],
+        favoriteDirectors: ['Lokesh Kanagaraj', 'Mani Ratnam'],
         favoriteGenres: favGenres,
         favoriteEras: favEras,
       },

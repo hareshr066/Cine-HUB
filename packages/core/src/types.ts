@@ -191,6 +191,8 @@ export interface TasteMatch {
 // ==================================================
 export type GameSlug =
   | 'cine_dle'
+  | 'connections'
+  | 'higher_lower'
   | 'emoji_decoder'
   | 'plot_3_lines'
   | 'cast_connect'
@@ -200,6 +202,19 @@ export type GameSlug =
   | 'duel'
   | 'prediction_league'
   | 'fdfs_bingo';
+
+export interface ConnectionsGroup {
+  id: string;
+  title: string;
+  difficulty: 'yellow' | 'green' | 'blue' | 'purple';
+  items: [string, string, string, string];
+}
+
+export interface ConnectionsPuzzle {
+  id: string;
+  title: string;
+  groups: [ConnectionsGroup, ConnectionsGroup, ConnectionsGroup, ConnectionsGroup];
+}
 
 export interface DailyPuzzle {
   id: string;

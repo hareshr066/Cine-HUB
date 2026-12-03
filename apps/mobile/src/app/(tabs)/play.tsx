@@ -13,6 +13,8 @@ import { mobileRepo, triggerHaptic, useAppStore } from '@/store/useAppStore';
 import { RADII, SPACING, TOUCH_TARGET_MIN } from '@cine-hub/ui';
 
 const GAMES = [
+  { slug: 'connections', title: 'Kollywood Connections', subtitle: 'Group 16 Tamil cinema clues into 4 themes', emoji: '🧩', xp: '+90 XP' },
+  { slug: 'higher_lower', title: 'Higher or Lower', subtitle: 'Predict rating & runtime streaks across films', emoji: '📊', xp: '+80 XP' },
   { slug: 'cine_dle', title: 'Daily Cine-dle', subtitle: 'Guess the Tamil film in 6 clues', emoji: '🟩', xp: '+80 XP' },
   { slug: 'emoji_decoder', title: 'Emoji Decoder', subtitle: 'Decode emoji combos + Tamil hints', emoji: '🎭', xp: '+55 XP' },
   { slug: 'plot_3_lines', title: 'Plot in 3 Lines', subtitle: 'Spoiler-free clues; fewer lines = more XP', emoji: '📜', xp: '+90 XP' },

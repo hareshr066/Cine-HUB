@@ -20,7 +20,7 @@ export default function QuickLogScreen() {
   const { tokens, t, refreshUserState, bumpRevision } = useAppStore();
   const [movies, setMovies] = useState<Movie[]>([]);
   const [query, setQuery] = useState('');
-  const [selectedMovieId, setSelectedMovieId] = useState('vetri-mugam');
+  const [selectedMovieId, setSelectedMovieId] = useState('jana-nayagan');
   const [rating, setRating] = useState(4.5);
   const [medium, setMedium] = useState<WatchMedium>('theatre');
   const [venue, setVenue] = useState('Rohini Silver Screens');
