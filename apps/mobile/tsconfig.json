@@ -1,0 +1,24 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "paths": {
+      "@/*": [
+        "./src/*"
+      ],
+      "@cine-hub/core": [
+        "../../packages/core/src/index.ts"
+      ],
+      "@cine-hub/api": [
+        "../../packages/api/src/index.ts"
+      ],
+      "@cine-hub/ui": [
+        "../../packages/ui/src/index.ts"
+      ]
+    }
+  },
+  "include": [
+    "src/**/*.ts",
+    "src/**/*.tsx"
+  ]
+}
